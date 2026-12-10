@@ -1,6 +1,6 @@
 {
   "implementation": "python",
-  "date": "2026-12-10T13:46:19.889550+00:00",
+  "date": "2026-12-10T14:58:44.433236+00:00",
   "api_url": "http://127.0.0.1:8000",
   "model": "qwen2.5:3b",
   "embedding_model": "nomic-embed-text",
@@ -11,7 +11,7 @@
       "id": "1",
       "question": "How many days of annual leave do I get after my probation ends?",
       "http_status": 200,
-      "elapsed_ms": 43986,
+      "elapsed_ms": 18762,
       "response": {
         "question": "How many days of annual leave do I get after my probation ends?",
         "answered": true,
@@ -30,7 +30,7 @@
       "id": "2",
       "question": "How many unused leave days can I carry over into next year, and when do I have to use them?",
       "http_status": 200,
-      "elapsed_ms": 21485,
+      "elapsed_ms": 32752,
       "response": {
         "question": "How many unused leave days can I carry over into next year, and when do I have to use them?",
         "answered": true,
@@ -49,7 +49,7 @@
       "id": "3",
       "question": "When do I need a medical certificate for sick leave?",
       "http_status": 200,
-      "elapsed_ms": 2890,
+      "elapsed_ms": 12289,
       "response": {
         "question": "When do I need a medical certificate for sick leave?",
         "answered": true,
@@ -68,7 +68,7 @@
       "id": "4",
       "question": "Which days am I expected to be in the office?",
       "http_status": 200,
-      "elapsed_ms": 2101,
+      "elapsed_ms": 19113,
       "response": {
         "question": "Which days am I expected to be in the office?",
         "answered": true,
@@ -87,7 +87,7 @@
       "id": "5",
       "question": "How far in advance do I need to request an international trip?",
       "http_status": 200,
-      "elapsed_ms": 2497,
+      "elapsed_ms": 19017,
       "response": {
         "question": "How far in advance do I need to request an international trip?",
         "answered": true,
@@ -106,7 +106,7 @@
       "id": "6",
       "question": "What is the deadline for submitting an expense claim?",
       "http_status": 200,
-      "elapsed_ms": 2612,
+      "elapsed_ms": 15864,
       "response": {
         "question": "What is the deadline for submitting an expense claim?",
         "answered": true,
@@ -125,7 +125,7 @@
       "id": "7",
       "question": "I lost my work laptop. What should I do?",
       "http_status": 200,
-      "elapsed_ms": 11788,
+      "elapsed_ms": 26118,
       "response": {
         "question": "I lost my work laptop. What should I do?",
         "answered": true,
@@ -144,7 +144,7 @@
       "id": "8",
       "question": "What is my yearly budget for training and courses?",
       "http_status": 200,
-      "elapsed_ms": 14788,
+      "elapsed_ms": 15049,
       "response": {
         "question": "What is my yearly budget for training and courses?",
         "answered": true,
@@ -163,7 +163,7 @@
       "id": "9",
       "question": "How much paternity leave do I get?",
       "http_status": 200,
-      "elapsed_ms": 13879,
+      "elapsed_ms": 12127,
       "response": {
         "question": "How much paternity leave do I get?",
         "answered": true,
@@ -182,7 +182,7 @@
       "id": "10",
       "question": "A supplier sent me a gift worth NGN 25,000. Can I keep it?",
       "http_status": 200,
-      "elapsed_ms": 2233,
+      "elapsed_ms": 18138,
       "response": {
         "question": "A supplier sent me a gift worth NGN 25,000. Can I keep it?",
         "answered": true,
@@ -201,7 +201,7 @@
       "id": "11",
       "question": "I stayed in a hotel costing NGN 70,000 per night on a domestic work trip. Is that within the limit, and who needs to approve my claim?",
       "http_status": 200,
-      "elapsed_ms": 26760,
+      "elapsed_ms": 43080,
       "response": {
         "question": "I stayed in a hotel costing NGN 70,000 per night on a domestic work trip. Is that within the limit, and who needs to approve my claim?",
         "answered": true,
@@ -225,7 +225,7 @@
       "id": "12",
       "question": "The company paid NGN 300,000 for my certification. If I resign 8 months after finishing it, what do I owe, and what happens to my unused annual leave?",
       "http_status": 200,
-      "elapsed_ms": 3515,
+      "elapsed_ms": 33770,
       "response": {
         "question": "The company paid NGN 300,000 for my certification. If I resign 8 months after finishing it, what do I owe, and what happens to my unused annual leave?",
         "answered": true,
@@ -249,7 +249,7 @@
       "id": "13",
       "question": "What percentage of my salary does the company contribute to my pension?",
       "http_status": 200,
-      "elapsed_ms": 13991,
+      "elapsed_ms": 15973,
       "response": {
         "question": "What percentage of my salary does the company contribute to my pension?",
         "answered": false,
@@ -262,7 +262,7 @@
       "id": "14",
       "question": "Can I bring my dog to the office?",
       "http_status": 200,
-      "elapsed_ms": 1798,
+      "elapsed_ms": 15594,
       "response": {
         "question": "Can I bring my dog to the office?",
         "answered": false,
@@ -275,7 +275,7 @@
       "id": "15",
       "question": "What is the vesting schedule for employee stock options?",
       "http_status": 200,
-      "elapsed_ms": 16289,
+      "elapsed_ms": 15207,
       "response": {
         "question": "What is the vesting schedule for employee stock options?",
         "answered": false,

@@ -14,13 +14,15 @@ from server import create_app
 from src.policies import (
     ROOT,
     Section,
+    bm25_scores,
     calculations,
     compose_answer,
     load_sections,
     question_parts,
+    ranked_scores,
     rank_sections,
 )
-from src.rag import Assistant, refusal
+from src.rag import INDEX, Assistant, refusal
 
 
 def section(body, title="Travel"):
@@ -45,6 +47,33 @@ class PolicyTests(unittest.TestCase):
             rank_sections("leave", [1, 0], [hotel, leave], [[0, 1], [1, 0]]),
             [leave, hotel],
         )
+        with self.assertRaises(ValueError):
+            rank_sections("leave", [1, 0], [leave], [])
+
+    def test_bm25_and_reciprocal_rank_fusion_recover_exact_terms(self):
+        remote = section("Remote work schedule", "Remote policy")
+        leave = section("Annual leave balance", "Annual leave")
+        travel = section(
+            "Submit international trip requests 21 days before departure.",
+            "International travel",
+        )
+        sections = [remote, leave, travel]
+        query = "international trip request"
+        lexical = bm25_scores(query, sections)
+        self.assertEqual(lexical[:2], [0.0, 0.0])
+        self.assertGreater(lexical[2], 0)
+
+        ranked = ranked_scores(
+            query,
+            [1, 0],
+            sections,
+            [[1, 0], [0.8, 0.6], [-1, 0]],
+        )
+        self.assertIs(ranked[0][0], travel)
+
+    def test_bm25_empty_query_has_zero_scores(self):
+        sections = [section("Annual leave"), section("Hotel cap")]
+        self.assertEqual(bm25_scores("  ?!  ", sections), [0.0, 0.0])
 
     def test_split_preserves_subjects_and_conditions(self):
         q = "The company funded a qualification. If I resign 9 months after completing it, what do I owe, and what happens to my unused annual leave?"
@@ -174,6 +203,28 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["citations"], [self.section.citation()])
         payload = json.loads(chat.await_args_list[0].args[0][1]["content"])
         self.assertEqual([p["text"] for p in payload["passages"]], [self.section.text])
+
+    async def test_eighth_retrieval_candidate_can_reach_selector_after_reranking(self):
+        candidates = [
+            section(f"Policy detail {index}", f"Policy {index}")
+            for index in range(1, 9)
+        ]
+        self.assistant.sections = candidates
+        self.assistant.vectors = [[1, 0] for _ in candidates]
+        self.assistant.reranker.rank.return_value = [
+            (candidate, 1.0) for candidate in [candidates[7], *candidates[:7]]
+        ]
+        self.assistant.chat = AsyncMock(return_value={"index": 1})
+
+        selected = await self.assistant.select("policy detail", [1, 0])
+
+        self.assertIs(selected, candidates[7])
+        self.assertEqual(INDEX["properties"]["index"]["maximum"], 4)
+        self.assertEqual(len(self.assistant.reranker.rank.call_args.args[1]), 8)
+        payload = json.loads(
+            self.assistant.chat.await_args.args[0][1]["content"]
+        )
+        self.assertEqual(len(payload["passages"]), 4)
 
     async def test_weak_match_and_missing_part_refuse_entire_question(self):
         self.assistant.chat = AsyncMock(

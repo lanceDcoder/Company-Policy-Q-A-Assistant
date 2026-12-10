@@ -2,6 +2,7 @@
 
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from pathlib import Path
@@ -11,6 +12,10 @@ HEADING = re.compile(r"^## (\d+)\. [^\n]+", re.MULTILINE)
 CURRENCY = r"(NGN|USD|EUR|GBP)"
 AMOUNT = r"(\d+(?:,\d{3})*(?:\.\d+)?)"
 MONEY = re.compile(r"\b" + CURRENCY + r"\s*" + AMOUNT + r"(?![\d,]\d)", re.IGNORECASE)
+TOKEN = re.compile(r"[a-z0-9]+")
+BM25_K1 = 1.5
+BM25_B = 0.75
+RRF_K = 60
 
 
 @dataclass(frozen=True)
@@ -49,25 +54,87 @@ def load_sections(directory):
     return sections
 
 
-def ranked_scores(question, query, sections, vectors):
-    def terms(text):
-        return set(re.findall(r"\b[a-z0-9]{3,}\b", text.lower()))
+def tokenize(text):
+    return TOKEN.findall(text.casefold())
 
-    wanted = terms(question)
+
+def bm25_scores(question, sections):
+    """Return BM25 scores for the policy sections and the supplied query."""
+    query_terms = Counter(tokenize(question))
+    documents = [tokenize(s.title + " " + s.text) for s in sections]
+    count = len(documents)
+    if not count or not query_terms:
+        return [0.0] * count
+
+    lengths = [len(document) for document in documents]
+    average_length = sum(lengths) / count or 1.0
+    document_frequency = Counter(
+        term for document in documents for term in set(document)
+    )
+    scores = []
+    for document, length in zip(documents, lengths, strict=True):
+        frequencies = Counter(document)
+        score = 0.0
+        for term, query_frequency in query_terms.items():
+            frequency = frequencies.get(term, 0)
+            if not frequency:
+                continue
+            inverse_frequency = math.log1p(
+                (count - document_frequency[term] + 0.5)
+                / (document_frequency[term] + 0.5)
+            )
+            normalization = BM25_K1 * (
+                1 - BM25_B + BM25_B * length / average_length
+            )
+            score += (
+                query_frequency
+                * inverse_frequency
+                * frequency
+                * (BM25_K1 + 1)
+                / (frequency + normalization)
+            )
+        scores.append(score)
+    return scores
+
+
+def ranked_scores(question, query, sections, vectors):
+    """Fuse dense cosine and BM25 rankings with reciprocal rank fusion."""
     query_norm = math.hypot(*query)
 
-    def score(section, vector):
+    def cosine(vector):
         denominator = query_norm * math.hypot(*vector)
-        cosine = (
+        return (
             sum(x * y for x, y in zip(query, vector, strict=True)) / denominator
             if denominator
             else 0
         )
-        overlap = len(wanted & terms(section.title + " " + section.text))
-        return cosine + 0.15 * overlap / max(1, len(wanted))
 
-    scored = [(s, score(s, v)) for s, v in zip(sections, vectors, strict=True)]
-    return sorted(scored, key=lambda pair: pair[1], reverse=True)[:8]
+    dense_scores = [
+        cosine(vector) for _, vector in zip(sections, vectors, strict=True)
+    ]
+    dense_order = sorted(
+        range(len(sections)), key=lambda index: (-dense_scores[index], index)
+    )
+    dense_ranks = {index: rank for rank, index in enumerate(dense_order, start=1)}
+
+    lexical_scores = bm25_scores(question, sections)
+    lexical_order = sorted(
+        (index for index, score in enumerate(lexical_scores) if score > 0),
+        key=lambda index: (-lexical_scores[index], index),
+    )
+    lexical_ranks = {
+        index: rank for rank, index in enumerate(lexical_order, start=1)
+    }
+
+    fused = []
+    for index, section in enumerate(sections):
+        score = 1 / (RRF_K + dense_ranks[index])
+        if index in lexical_ranks:
+            score += 1 / (RRF_K + lexical_ranks[index])
+        fused.append((section, score, dense_scores[index], index))
+
+    ranked = sorted(fused, key=lambda item: (-item[1], -item[2], item[3]))[:8]
+    return [(section, score) for section, score, _, _ in ranked]
 
 
 def rank_sections(question, query, sections, vectors):
